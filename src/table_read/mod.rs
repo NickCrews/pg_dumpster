@@ -6,7 +6,7 @@ use anyhow::{Context, Result};
 use arrow::array::{Array, StringArray};
 use arrow::record_batch::RecordBatch;
 use clap::ValueEnum;
-use libpgdump::{CustomDataLoader, Entry};
+use libpgdump::{CustomReader, Entry};
 use parquet::arrow::ArrowWriter;
 use parquet::basic::Compression;
 use parquet::file::properties::WriterProperties;
@@ -72,7 +72,7 @@ pub fn read_table(dump_path: &str, opts: ReadTableOptions) -> Result<()> {
         },
     };
     let mut loader = open_reader(dump_path).context("Failed to open dump and read TOC")?;
-    let entry = find_table_entry(&loader.toc.entries, &table_name)?.clone();
+    let entry = find_table_entry(loader.entries(), &table_name)?.clone();
     read_entry(&mut loader, &entry, output, format)
 }
 
@@ -81,7 +81,7 @@ pub fn read_table(dump_path: &str, opts: ReadTableOptions) -> Result<()> {
 /// `display_name` is used only for log messages. `output` is required for
 /// `Csv` and `Parquet`; `TsvRaw` falls back to stdout when `output` is `None`.
 pub fn read_entry(
-    loader: &mut CustomDataLoader<DumpReader>,
+    loader: &mut CustomReader<DumpReader>,
     entry: &Entry,
     output: Option<PathBuf>,
     format: Format,

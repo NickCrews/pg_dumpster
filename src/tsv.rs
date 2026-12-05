@@ -1,6 +1,5 @@
 use anyhow::{Context, Result};
-use libpgdump::CustomDataLoader;
-use libpgdump::format::custom::TableDataReader;
+use libpgdump::{CustomReader, EntryReader};
 
 use crate::entries::parse_copy_statement;
 use crate::reader::DumpReader;
@@ -30,13 +29,10 @@ pub fn to_tsv_stream<R: std::io::Read>(raw_stream: R, column_names: &[String]) -
     }
 }
 
-impl<'a> TsvStream<TableDataReader<'a, DumpReader>> {
-    pub fn new(
-        reader: &'a mut CustomDataLoader<DumpReader>,
-        entry: &libpgdump::Entry,
-    ) -> Result<Self> {
+impl<'a> TsvStream<EntryReader<'a, DumpReader>> {
+    pub fn new(reader: &'a mut CustomReader<DumpReader>, entry: &libpgdump::Entry) -> Result<Self> {
         let stream = reader
-            .open_data_reader(entry.dump_id)
+            .read_entry_reader(entry.dump_id)
             .with_context(|| {
                 format!(
                     "failed to open streaming reader for dump_id {}",

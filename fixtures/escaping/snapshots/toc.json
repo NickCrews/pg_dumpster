@@ -133,7 +133,7 @@
       "section": "PreData",
       "table_oid": "1259",
       "tableam": "heap",
-      "tablespace": null,
+      "tablespace": "",
       "tag": "values",
       "with_oids": false
     },
@@ -181,7 +181,7 @@
       "section": "PostData",
       "table_oid": "2606",
       "tableam": null,
-      "tablespace": null,
+      "tablespace": "",
       "tag": "values values_pkey",
       "with_oids": false
     }
