@@ -1,7 +1,6 @@
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 use libpgdump::Entry;
-use libpgdump::OffsetState;
 use pg_dumpster::entries;
 use pg_dumpster::reader::{metadata_of, open_reader, read_metadata};
 use pg_dumpster::table_read::{Format, ReadTableOptions, read_entry, read_table};
@@ -100,7 +99,7 @@ fn cmd_all(dump_path: &str, output_dir: &PathBuf, format: Option<Format>) -> Res
     let data_entries: Vec<Entry> = loader
         .entries()
         .iter()
-        .filter(|e| e.data_state == OffsetState::Set && e.had_dumper)
+        .filter(|e| e.has_data())
         .cloned()
         .collect();
     let toc_json = toc_to_json(&metadata_of(&loader));
