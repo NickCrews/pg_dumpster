@@ -155,7 +155,7 @@
       "section": "PreData",
       "table_oid": "1259",
       "tableam": "heap",
-      "tablespace": null,
+      "tablespace": "",
       "tag": "audit_log",
       "with_oids": false
     },
@@ -179,7 +179,7 @@
       "section": "PreData",
       "table_oid": "1259",
       "tableam": "heap",
-      "tablespace": null,
+      "tablespace": "",
       "tag": "products",
       "with_oids": false
     },
@@ -278,7 +278,7 @@
       "section": "PostData",
       "table_oid": "2606",
       "tableam": null,
-      "tablespace": null,
+      "tablespace": "",
       "tag": "audit_log audit_log_pkey",
       "with_oids": false
     },
@@ -302,7 +302,7 @@
       "section": "PostData",
       "table_oid": "2606",
       "tableam": null,
-      "tablespace": null,
+      "tablespace": "",
       "tag": "products products_pkey",
       "with_oids": false
     },
@@ -326,7 +326,7 @@
       "section": "PostData",
       "table_oid": "1259",
       "tableam": null,
-      "tablespace": null,
+      "tablespace": "",
       "tag": "products_name_idx",
       "with_oids": false
     }

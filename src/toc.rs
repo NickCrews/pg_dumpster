@@ -1,30 +1,30 @@
 use anyhow::{Context, Result};
-use libpgdump::{Entry, TableOfContents};
+use libpgdump::{ArchiveMetadata, Entry};
 use serde_json;
 use std::io::Write;
 
-use crate::reader::open_reader;
+use crate::reader::read_metadata;
 
 pub fn cmd_toc<W: Write>(dump_path: &str, out: &mut W) -> Result<()> {
-    let loader = open_reader(dump_path).context("Failed to open dump and read TOC")?;
-    writeln!(out, "{}", toc_to_json(&loader.toc))?;
+    let metadata = read_metadata(dump_path).context("Failed to open dump and read TOC")?;
+    writeln!(out, "{}", toc_to_json(&metadata))?;
     Ok(())
 }
 
-pub fn toc_to_json(toc: &TableOfContents) -> String {
+pub fn toc_to_json(toc: &ArchiveMetadata) -> String {
     let entries: Vec<_> = toc.entries.iter().map(entry_to_json).collect();
 
     let doc = serde_json::json!({
-        "version_string": toc.version.to_string(),
+        "version_string": toc.header.version.to_string(),
         "version": {
-            "major": toc.version.major,
-            "minor": toc.version.minor,
-            "rev": toc.version.rev,
+            "major": toc.header.version.major,
+            "minor": toc.header.version.minor,
+            "rev": toc.header.version.rev,
         },
-        "int_size": toc.int_size,
-        "off_size": toc.off_size,
-        "format": format!("{:?}", toc.format),
-        "compression": format!("{:?}", toc.compression),
+        "int_size": toc.header.int_size,
+        "off_size": toc.header.off_size,
+        "format": format!("{:?}", toc.header.format),
+        "compression": format!("{:?}", toc.header.compression),
         "timestamp": {
             "sec": toc.timestamp.second,
             "min": toc.timestamp.minute,

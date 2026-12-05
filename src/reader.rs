@@ -5,7 +5,7 @@ use std::{
     path::Path,
 };
 
-use libpgdump::{CustomDataLoader, TableOfContents};
+use libpgdump::{ArchiveMetadata, ArchiveReader, CustomReader};
 
 use crate::http_range_reader::HttpRangeReader;
 
@@ -32,47 +32,37 @@ impl Seek for DumpReader {
     }
 }
 
-pub struct UnopenedReader {
-    pub reader: DumpReader,
-}
-
-impl UnopenedReader {
-    pub fn new(source: impl Into<String>) -> Result<UnopenedReader> {
-        let source = source.into();
-        let reader = if source.starts_with("http://") || source.starts_with("https://") {
-            DumpReader::Http(HttpRangeReader::new(source))
-        } else {
-            let file = File::open(Path::new(&source))
-                .with_context(|| format!("failed to open dump file {}", source))?;
-            DumpReader::File(file)
-        };
-        Ok(UnopenedReader { reader })
-    }
-
-    pub fn read_toc(self) -> Result<CustomDataLoader<DumpReader>> {
-        CustomDataLoader::from_readable(self.reader).context("failed to read dump header and TOC")
-    }
-
-    pub fn use_toc(self, toc: &TableOfContents) -> CustomDataLoader<DumpReader> {
-        CustomDataLoader {
-            reader: self.reader,
-            toc: toc.clone(),
-        }
+fn open_dump_reader(source: impl Into<String>) -> Result<DumpReader> {
+    let source = source.into();
+    if source.starts_with("http://") || source.starts_with("https://") {
+        Ok(DumpReader::Http(HttpRangeReader::new(source)))
+    } else {
+        let file = File::open(Path::new(&source))
+            .with_context(|| format!("failed to open dump file {}", source))?;
+        Ok(DumpReader::File(file))
     }
 }
 
-pub fn open_file_reader(path: &Path) -> Result<CustomDataLoader<File>> {
-    let file =
-        File::open(path).with_context(|| format!("failed to open dump file {}", path.display()))?;
-    CustomDataLoader::from_readable(file).context("failed to read dump header and TOC")
+/// Open a dump for random access to the data of individual entries.
+pub fn open_reader(source: impl Into<String>) -> Result<CustomReader<DumpReader>> {
+    CustomReader::open(open_dump_reader(source)?).context("failed to read dump header and TOC")
 }
 
-/// Create and open a libpgdump [CustomDataLoader] that reads from a PostgreSQL dump file available at the given HTTP URL, using range requests to fetch the dump in chunks.
-pub fn open_http_reader(url: impl Into<String>) -> Result<CustomDataLoader<HttpRangeReader>> {
-    let reader = HttpRangeReader::new(url.into());
-    CustomDataLoader::from_readable(reader).context("failed to read dump header and TOC")
+/// Read only the header and TOC of a dump.
+pub fn read_metadata(source: impl Into<String>) -> Result<ArchiveMetadata> {
+    let reader = ArchiveReader::from_reader(open_dump_reader(source)?)
+        .context("failed to read dump header and TOC")?;
+    Ok(reader.into_metadata())
 }
 
-pub fn open_reader(source: impl Into<String>) -> Result<CustomDataLoader<DumpReader>> {
-    UnopenedReader::new(source)?.read_toc()
+/// The header and TOC of an already-opened dump.
+pub fn metadata_of<R: Read + Seek>(reader: &CustomReader<R>) -> ArchiveMetadata {
+    ArchiveMetadata {
+        header: reader.header().clone(),
+        timestamp: reader.timestamp().clone(),
+        dbname: reader.dbname().to_string(),
+        server_version: reader.server_version().to_string(),
+        dump_version: reader.dump_version().to_string(),
+        entries: reader.entries().to_vec(),
+    }
 }

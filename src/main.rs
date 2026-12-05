@@ -3,7 +3,7 @@ use clap::{Parser, Subcommand};
 use libpgdump::Entry;
 use libpgdump::OffsetState;
 use pg_dumpster::entries;
-use pg_dumpster::reader::open_reader;
+use pg_dumpster::reader::{metadata_of, open_reader, read_metadata};
 use pg_dumpster::table_read::{Format, ReadTableOptions, read_entry, read_table};
 use pg_dumpster::toc::{cmd_toc, toc_to_json};
 use std::fs::{self};
@@ -98,13 +98,12 @@ fn cmd_all(dump_path: &str, output_dir: &PathBuf, format: Option<Format>) -> Res
     let mut loader = open_reader(dump_path).context("Failed to open dump and read TOC")?;
 
     let data_entries: Vec<Entry> = loader
-        .toc
-        .entries
+        .entries()
         .iter()
         .filter(|e| e.data_state == OffsetState::Set && e.had_dumper)
         .cloned()
         .collect();
-    let toc_json = toc_to_json(&loader.toc);
+    let toc_json = toc_to_json(&metadata_of(&loader));
     let format = format.unwrap_or(Format::TsvRaw);
 
     for entry in &data_entries {
@@ -126,9 +125,9 @@ fn cmd_all(dump_path: &str, output_dir: &PathBuf, format: Option<Format>) -> Res
 }
 
 fn cmd_table_ls(dump_path: &str) -> Result<()> {
-    let loader = open_reader(dump_path).context("Failed to open dump and read TOC")?;
+    let metadata = read_metadata(dump_path).context("Failed to open dump and read TOC")?;
 
-    let table_entries = entries::filter_entries_to_table_datas(&loader.toc.entries);
+    let table_entries = entries::filter_entries_to_table_datas(&metadata.entries);
     for entry in table_entries {
         println!(
             "{}",
