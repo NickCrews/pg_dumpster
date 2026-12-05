@@ -36,11 +36,40 @@ You can always implement this yourself in a followup step.
 
 ## Install
 
-I haven't done the effort of releasing prebuilt binaries. You will need to compile yourself:
+Prebuilt binaries for Linux, macOS, and Windows are attached to each
+[GitHub release](https://github.com/NickCrews/pg_dumpster/releases).
 
-`cargo install --git https://github.com/NickCrews/pg_dumpster --rev main`
+Shell installer (Linux, macOS):
 
-Use a pinned revision if you want stability.
+```bash
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/NickCrews/pg_dumpster/releases/latest/download/pg_dumpster-installer.sh | sh
+```
+
+PowerShell installer (Windows):
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/NickCrews/pg_dumpster/releases/latest/download/pg_dumpster-installer.ps1 | iex"
+```
+
+From PyPI (the wheel contains only the compiled binary):
+
+```bash
+uv tool install pg-dumpster    # or: pipx install pg-dumpster, pip install pg-dumpster
+uvx --from pg-dumpster pg_dumpster toc mydump.dump  # run without installing
+```
+
+From crates.io:
+
+```bash
+cargo binstall pg_dumpster  # downloads the prebuilt binary
+cargo install pg_dumpster   # compiles from source
+```
+
+From git, for unreleased changes:
+
+```bash
+cargo install --git https://github.com/NickCrews/pg_dumpster
+```
 
 ## Motivation
 

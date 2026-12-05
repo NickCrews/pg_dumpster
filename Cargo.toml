@@ -3,6 +3,13 @@ name = "pg_dumpster"
 version = "0.1.0"
 edition = "2024"
 default-run = "pg_dumpster"
+description = "Inspect and extract data from PostgreSQL custom-format dumps (pg_dump -Fc), locally or over HTTP"
+license = "MIT"
+repository = "https://github.com/NickCrews/pg_dumpster"
+readme = "README.md"
+keywords = ["postgres", "pg_dump", "parquet", "csv", "cli"]
+categories = ["command-line-utilities", "database"]
+include = ["/src", "/LICENSE", "/README.md"]
 
 [features]
 profiling = []

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pg-dumpster"
+description = "Inspect and extract data from PostgreSQL custom-format dumps (pg_dump -Fc), locally or over HTTP"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+keywords = ["postgres", "pg_dump", "parquet", "csv"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Rust",
+    "Topic :: Database",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/NickCrews/pg_dumpster"
+
+[tool.maturin]
+bindings = "bin"
+strip = true
