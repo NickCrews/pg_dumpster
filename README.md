@@ -54,8 +54,8 @@ powershell -ExecutionPolicy Bypass -c "irm https://github.com/NickCrews/pg_dumps
 From PyPI (the wheel contains only the compiled binary):
 
 ```bash
-uv tool install pg-dumpster    # or: pipx install pg-dumpster, pip install pg-dumpster
-uvx --from pg-dumpster pg_dumpster toc mydump.dump  # run without installing
+uv tool install pg_dumpster  # or: pipx install pg_dumpster, pip install pg_dumpster
+uvx pg_dumpster toc mydump.dump  # run without installing
 ```
 
 From crates.io:

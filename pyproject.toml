@@ -3,7 +3,7 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pg-dumpster"
+name = "pg_dumpster"
 description = "Inspect and extract data from PostgreSQL custom-format dumps (pg_dump -Fc), locally or over HTTP"
 readme = "README.md"
 license = "MIT"

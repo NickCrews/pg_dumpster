@@ -2,7 +2,7 @@
 # GitHub Release binaries are built separately by release.yml (cargo-dist).
 #
 # Both registries use trusted publishing (OIDC), so no API tokens are stored:
-# - PyPI: add a trusted publisher for project "pg-dumpster",
+# - PyPI: add a trusted publisher for project "pg_dumpster",
 #   workflow "publish.yml", environment "pypi".
 # - crates.io: after the first manual `cargo publish`, add a trusted publisher
 #   for workflow "publish.yml", environment "crates-io".
