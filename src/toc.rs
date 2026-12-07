@@ -69,11 +69,13 @@ pub fn entry_to_json(entry: &Entry) -> serde_json::Value {
     })
 }
 
+/// pg_dump stores the timestamp as a C `struct tm`: `year` counts from 1900
+/// and `month` is 0-based.
 fn timestamp_to_iso(ts: &libpgdump::Timestamp) -> String {
     format!(
         "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}{}",
         ts.year + 1900,
-        ts.month,
+        ts.month + 1,
         ts.day,
         ts.hour,
         ts.minute,
@@ -94,7 +96,7 @@ mod tests {
             minute: 30,
             hour: 14,
             day: 25,
-            month: 12,
+            month: 11,
             year: 123,
             is_dst: 0,
         };
@@ -105,7 +107,7 @@ mod tests {
             minute: 0,
             hour: 10,
             day: 1,
-            month: 7,
+            month: 6,
             year: 123,
             is_dst: 1,
         };
