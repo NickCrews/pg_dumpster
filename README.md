@@ -51,7 +51,7 @@ PowerShell installer (Windows):
 powershell -ExecutionPolicy Bypass -c "irm https://github.com/NickCrews/pg_dumpster/releases/latest/download/pg_dumpster-installer.ps1 | iex"
 ```
 
-From PyPI (the wheel contains only the compiled binary):
+From PyPI (the wheel contains only the compiled binary; for a Python API, see [pgdumplib](https://github.com/gmr/pgdumplib)):
 
 ```bash
 uv tool install pg_dumpster  # or: pipx install pg_dumpster, pip install pg_dumpster
