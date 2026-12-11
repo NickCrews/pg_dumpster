@@ -9,7 +9,7 @@ repository = "https://github.com/NickCrews/pg_dumpster"
 readme = "README.md"
 keywords = ["postgres", "pg_dump", "parquet", "csv", "cli"]
 categories = ["command-line-utilities", "database"]
-include = ["/src", "/LICENSE", "/README.md"]
+include = ["/src/**/*.rs", "/LICENSE", "/README.md"]
 
 [features]
 profiling = []
