@@ -1,9 +1,11 @@
 pub mod arrow_tsv;
 pub mod entries;
 pub mod http_range_reader;
+#[doc(hidden)]
 pub mod profiling;
 pub mod reader;
 pub mod table_read;
+#[doc(hidden)]
 pub mod test_utils;
 pub mod toc;
 pub mod tsv;
