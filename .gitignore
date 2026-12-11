@@ -1,3 +1,4 @@
 /target
 /out
 profile.json.gz
+.DS_Store
