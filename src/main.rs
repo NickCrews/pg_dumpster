@@ -6,8 +6,9 @@ use pg_dumpster::reader::{metadata_of, open_reader, read_metadata};
 use pg_dumpster::table_read::{Format, ReadTableOptions, read_entry, read_table};
 use pg_dumpster::toc::{cmd_toc, toc_to_json};
 use std::fs::{self};
-use std::io::{self};
+use std::io::{self, Write};
 use std::path::PathBuf;
+use std::process::ExitCode;
 
 #[derive(Parser)]
 #[command(author, version, about = "Unpack a Postgres custom dump file")]
@@ -62,9 +63,28 @@ enum TableCommand {
     },
 }
 
-fn main() -> Result<()> {
-    let cli = Cli::parse();
+fn main() -> ExitCode {
+    match run(Cli::parse()) {
+        Ok(()) => ExitCode::SUCCESS,
+        // The reader closed stdout early (e.g. `pg_dumpster toc x.dump | head`),
+        // so there is nobody left to write to: exit quietly, like `cat` does.
+        Err(err) if is_broken_pipe(&err) => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("Error: {err:?}");
+            ExitCode::FAILURE
+        }
+    }
+}
 
+fn is_broken_pipe(err: &anyhow::Error) -> bool {
+    err.chain().any(|cause| {
+        cause
+            .downcast_ref::<io::Error>()
+            .is_some_and(|e| e.kind() == io::ErrorKind::BrokenPipe)
+    })
+}
+
+fn run(cli: Cli) -> Result<()> {
     match cli.command {
         Command::All {
             dump_path,
@@ -72,7 +92,9 @@ fn main() -> Result<()> {
             format,
         } => cmd_all(&dump_path, &output_dir, format),
         Command::Toc { dump_path } => cmd_toc(&dump_path, &mut io::stdout()),
-        Command::Table(TableCommand::Ls { dump_path }) => cmd_table_ls(&dump_path),
+        Command::Table(TableCommand::Ls { dump_path }) => {
+            cmd_table_ls(&dump_path, &mut io::stdout())
+        }
         Command::Table(TableCommand::Read {
             dump_path,
             table_name,
@@ -123,15 +145,16 @@ fn cmd_all(dump_path: &str, output_dir: &PathBuf, format: Option<Format>) -> Res
     Ok(())
 }
 
-fn cmd_table_ls(dump_path: &str) -> Result<()> {
+fn cmd_table_ls(dump_path: &str, out: &mut impl Write) -> Result<()> {
     let metadata = read_metadata(dump_path).context("Failed to open dump and read TOC")?;
 
     let table_entries = entries::filter_entries_to_table_datas(&metadata.entries);
     for entry in table_entries {
-        println!(
+        writeln!(
+            out,
             "{}",
             entries::qualified_name(entry).unwrap_or_else(|| format!("dump_id={}", entry.dump_id))
-        );
+        )?;
     }
 
     Ok(())
